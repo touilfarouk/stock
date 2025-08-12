@@ -1,3 +1,4 @@
+apt install python3.12-venv
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
@@ -22,6 +23,27 @@ sudo /etc/init.d/mosquitto stop
 
 # Start Mosquitto with the new configuration
 sudo /etc/init.d/mosquitto start
+
+# create a service file
+sudo nano /etc/systemd/system/mosquitto-test.service
+
+[Unit]
+Description=Custom Mosquitto MQTT Broker
+After=network.target
+
+[Service]
+ExecStart=/usr/sbin/mosquitto -c /etc/mosquitto/mosquitto-test.conf
+Restart=always
+User=mosquitto
+Group=mosquitto
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl enable mosquitto-test
+sudo systemctl start mosquitto-test
+sudo systemctl status mosquitto-test
 
 # Check if Mosquitto is running
 ps aux | grep mosquitto | grep -v grep
